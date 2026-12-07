@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>M 属性测试</title>
+<style>
+  :root{
+    --bg:#fff6f3; --surface:#ffffff; --surface2:#ffece6; --ink:#2b1a1e; --muted:#7a5c62;
+    --line:#f0d5cd; --accent:#e5484d; --accent-ink:#ffffff; --accent-soft:#ffe3e0;
+    --gold:#e8a13a; --ok:#1f9d6b; --shadow:0 10px 30px rgba(160,60,60,.14);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1d1216; --surface:#2a1a20; --surface2:#38222b; --ink:#f7e9ea; --muted:#c4a3ab;
+      --line:#4a3039; --accent:#ff6b6f; --accent-ink:#2b0f12; --accent-soft:#47262e;
+      --gold:#f0b45c; --ok:#3ecf8e; --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    line-height:1.6;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:28px 18px 64px}
+  h1{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:clamp(30px,7vw,42px);line-height:1.2;margin:0 0 8px;letter-spacing:.02em}
+  h2{font-size:20px;margin:0 0 6px}
+  .lede{color:var(--muted);margin:0 0 22px;font-size:16px}
+  .paw{display:inline-block;vertical-align:-4px;margin-right:8px;color:var(--accent)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:0;list-style:none}
+  .steps li{flex:1 1 30%;min-width:96px;background:var(--surface2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted)}
+  .steps b{display:block;color:var(--ink);font-size:14px}
+  label.field{display:block;margin-bottom:16px}
+  .field>span{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+  .field small{display:block;color:var(--muted);font-weight:400;font-size:12.5px;margin-top:4px}
+  input[type=text],textarea{
+    width:100%;padding:12px 14px;font-size:16px;color:var(--ink);
+    background:var(--bg);border:1.5px solid var(--line);border-radius:12px;outline:none;font-family:inherit;
+  }
+  input[type=text]:focus,textarea:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:64px}
+  .uploads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  @media (max-width:460px){.uploads{grid-template-columns:1fr}}
+  .upload{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
+    border:1.5px dashed var(--line);border-radius:14px;padding:16px 10px;cursor:pointer;min-height:132px;background:var(--bg);
+  }
+  .upload:hover{border-color:var(--accent)}
+  .upload strong{font-size:14px}
+  .upload span{font-size:12.5px;color:var(--muted)}
+  .upload img{max-width:100%;max-height:150px;border-radius:10px;object-fit:contain}
+  .upload input{max-width:100%;font-size:13px;color:var(--muted);min-height:36px;padding:6px 0}
+  .upload input::file-selector-button{font-family:inherit;font-size:13.5px;padding:8px 14px;margin-right:8px;border-radius:999px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);cursor:pointer;min-height:36px}
+  .upload .remove{font-size:12.5px;color:var(--accent);text-decoration:underline;background:none;border:none;cursor:pointer;padding:6px;min-height:36px;font-family:inherit}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:48px;padding:12px 22px;border-radius:999px;border:1.5px solid var(--accent);
+    background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:transparent;color:var(--accent)}
+  .btn.small{width:auto;min-height:44px;padding:9px 18px;font-size:14.5px}
+  .btn[disabled]{opacity:.55;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row .btn{flex:1 1 140px;width:auto}
+  .error{color:var(--accent);font-size:14px;min-height:22px;margin:8px 0 0}
+  .linkbox{display:none;margin-top:16px}
+  .linkbox.show{display:block}
+  .linkbox textarea{min-height:84px;font-size:13px;word-break:break-all}
+  .hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .hint.warn{color:var(--gold)}
+  .qrbox{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
+  .qr-title{font-size:17px;font-weight:800}
+  .qr-img{display:block;width:min(320px,100%);height:auto;margin:12px auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .qrbox .row{justify-content:center}
+  .qrbox a.btn{text-decoration:none}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:14.5px;z-index:60;
+    transition:opacity .25s,transform .25s;max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  /* quiz */
+  .progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-bottom:8px}
+  .progress i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+  .qcount{font-size:13px;color:var(--muted);margin:0 0 14px}
+  .question{font-size:21px;font-weight:700;line-height:1.45;margin:0 0 20px;min-height:60px}
+  .options{display:grid;gap:10px}
+  .options button{
+    text-align:left;padding:14px 16px;font-size:16px;border-radius:14px;cursor:pointer;font-family:inherit;
+    background:var(--bg);color:var(--ink);border:1.5px solid var(--line);min-height:52px;
+  }
+  .options button:hover,.options button.picked{border-color:var(--accent);background:var(--accent-soft)}
+  .quiznav{margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+  .textbtn{background:none;border:none;color:var(--muted);font-size:14.5px;cursor:pointer;padding:10px 6px;min-height:44px;font-family:inherit}
+  /* result */
+  .score{text-align:center;padding:8px 0 2px}
+  .score .num{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:76px;line-height:1;color:var(--accent);font-weight:700}
+  .score .num small{font-size:30px}
+  .score .type{font-size:22px;font-weight:800;margin-top:6px}
+  .score .desc{color:var(--muted);margin:8px auto 0;max-width:44ch}
+  .dims{margin:20px 0 4px;display:grid;gap:12px}
+  .dim{display:grid;grid-template-columns:76px 1fr 44px;align-items:center;gap:10px;font-size:14px}
+  .dim .bar{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden}
+  .dim .bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .7s ease}
+  .dim .val{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  .advice{background:var(--surface2);border-radius:14px;padding:14px 16px;font-size:15px;margin-top:18px}
+  .advice b{color:var(--accent)}
+  .scroll-guide{margin-top:44px;text-align:center}
+  .scroll-guide p{margin:0;color:var(--accent);font-size:18px;font-weight:800}
+  .arrow-trail{display:flex;flex-direction:column;align-items:center;gap:clamp(54px,10vh,110px);padding:5vh 0 9vh}
+  .down-arrow{width:78px;height:98px;color:var(--accent);animation:arrow-bob 1.15s ease-in-out infinite alternate}
+  .down-arrow:nth-child(2){animation-delay:.12s}
+  .down-arrow:nth-child(3){animation-delay:.24s}
+  .down-arrow:nth-child(4){animation-delay:.36s}
+  .down-arrow:nth-child(5){animation-delay:.48s}
+  .down-arrow:nth-child(6){animation-delay:.6s}
+  .down-arrow:nth-child(7){animation-delay:.72s}
+  @keyframes arrow-bob{from{transform:translateY(-7px)}to{transform:translateY(11px)}}
+  .make-own-wrap{padding-bottom:16vh}
+  .make-own-wrap .btn{min-height:58px;font-size:18px}
+  /* modal */
+  .mask{
+    position:fixed;inset:0;background:rgba(20,8,10,.62);z-index:50;display:none;
+    align-items:center;justify-content:center;padding:18px;
+  }
+  .mask.show{display:flex}
+  .modal{
+    background:var(--surface);color:var(--ink);border-radius:22px;max-width:400px;width:100%;
+    padding:26px 22px 20px;text-align:center;box-shadow:var(--shadow);max-height:92vh;overflow:auto;
+    animation:pop .35s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop{from{transform:scale(.8) translateY(16px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+  @media (prefers-reduced-motion:reduce){.modal{animation:none}.down-arrow{animation:none}.progress i,.dim .bar i{transition:none}}
+  .modal .found{font-size:13px;letter-spacing:.18em;color:var(--gold);font-weight:700;margin:0 0 6px}
+  .modal h2{font-size:23px;line-height:1.4;margin-bottom:14px}
+  .modal .avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--accent-soft);margin:0 auto 10px;display:block}
+  .modal .owner{font-size:20px;font-weight:800}
+  .modal .contact{color:var(--muted);margin:4px 0 0;word-break:break-all}
+  .modal .msg{margin:12px 0 0;font-size:15.5px}
+  .modal .qr{max-width:240px;width:100%;border-radius:14px;margin:16px auto 4px;display:block;background:#fff;padding:8px}
+  .modal .scan{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+  .modal .actions{margin-top:18px;display:grid;gap:10px}
+  .hidden{display:none!important}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 创建者视图 ===== -->
+  <section id="creatorView">
+    <h1><svg class="paw" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="10" r="2.2"/><circle cx="9.5" cy="5.5" r="2.4"/><circle cx="14.5" cy="5.5" r="2.4"/><circle cx="19" cy="10" r="2.2"/><path d="M12 11c3.2 0 5.8 2.6 5.8 5.2 0 1.9-1.5 3-3.4 3-1 0-1.5-.3-2.4-.3s-1.4.3-2.4.3c-1.9 0-3.4-1.1-3.4-3C6.2 13.6 8.8 11 12 11z"/></svg>M 属性整蛊测试</h1>
+    <p class="lede">填上你的信息，生成专属链接或二维码发给朋友。朋友测完会看到自己的 M 属性，然后被提示「已为你找到合适的主人」——弹出的正是你。</p>
+
+    <ol class="steps">
+      <li><b>1. 填主人信息</b>名字、联系方式，传照片和二维码</li>
+      <li><b>2. 生成链接和二维码</b>你的信息藏在链接里，不用注册</li>
+      <li><b>3. 发给朋友测</b>发链接或二维码图片都可以，朋友测完你就登场</li>
+    </ol>
+
+    <div class="card">
+      <label class="field">
+        <span>你的名字（主人名字）*</span>
+        <input type="text" id="fName" maxlength="24" placeholder="比如：小明" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>联系方式</span>
+        <input type="text" id="fContact" maxlength="60" placeholder="比如：微信 xiaoming123" autocomplete="off">
+        <small>微信号、QQ 号都可以，朋友测完能直接看到。</small>
+      </label>
+      <label class="field">
+        <span>想对朋友说的话</span>
+        <textarea id="fMsg" maxlength="120" placeholder="比如：恭喜你成为我的小狗，快来加我吧"></textarea>
+      </label>
+
+      <div class="uploads">
+        <div class="upload" id="upPhoto">
+          <strong>上传你的照片</strong>
+          <span>选一张照片，会自动压缩后藏进链接</span>
+          <input type="file" id="fPhoto" accept="image/*" aria-label="上传你的照片">
+        </div>
+        <div class="upload" id="upQr">
+          <strong>上传微信二维码</strong>
+          <span>选二维码图片，会自动压缩后藏进链接</span>
+          <input type="file" id="fQr" accept="image/*" aria-label="上传微信二维码">
+        </div>
+      </div>
+
+      <label class="field">
+        <span>这个网页的地址</span>
+        <input type="text" id="fBase" value="https://tianyina.github.io/m-test/" placeholder="比如 https://你的名字.github.io/m-test/" autocomplete="off">
+        <small>已预填这个网页的发布地址，一般不用改，生成的链接和二维码就能直接发。如果网页换了地址，改成新地址再生成；清空则只生成链接后半段，没法生成二维码。</small>
+      </label>
+
+      <button class="btn" id="genBtn" type="button">生成整蛊链接和二维码</button>
+      <p class="error" id="formError" role="alert"></p>
+
+      <div class="linkbox" id="linkBox">
+        <label class="field" style="margin-bottom:10px">
+          <span>你的专属整蛊链接</span>
+          <textarea id="linkOut" readonly></textarea>
+        </label>
+        <div class="row">
+          <button class="btn small" id="copyLinkBtn" type="button">复制链接</button>
+          <button class="btn small ghost" id="previewBtn" type="button">预览朋友看到的效果</button>
+        </div>
+        <p class="hint" id="linkHint"></p>
+
+        <div class="qrbox" id="qrBox">
+          <div class="qr-title">扫码版二维码</div>
+          <img class="qr-img hidden" id="shareQrImg" alt="整蛊测试二维码，朋友扫码可直接打开测试">
+          <div class="row">
+            <a class="btn small hidden" id="downloadQrBtn" download="M属性测试二维码.png">保存二维码图片</a>
+          </div>
+          <p class="hint" id="qrHint"></p>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn ghost" id="selfTestBtn" type="button">先自己测一测题目</button>
+    <footer>信息只藏在你生成的链接里，不会上传到任何服务器。链接发给谁，谁就能看到你的信息，请只发给朋友。</footer>
+  </section>
+
+  <!-- ===== 测试视图 ===== -->
+  <section id="quizView" class="hidden">
+    <h1>M 属性测试</h1>
+    <p class="lede">18 道题，凭第一感觉选。测测你骨子里到底有多 M。</p>
+    <div class="card">
+      <div class="progress"><i id="progBar" style="width:0%"></i></div>
+      <p class="qcount" id="qCount"></p>
+      <p class="question" id="qText"></p>
+      <div class="options" id="qOptions"></div>
+      <div class="quiznav">
+        <button class="textbtn" id="backBtn" type="button">← 上一题</button>
+        <button class="textbtn hidden" id="quitBtn" type="button">回到整蛊首页</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 结果视图 ===== -->
+  <section id="resultView" class="hidden">
+    <h1>你的测试结果</h1>
+    <div class="card">
+      <div class="score">
+        <div class="num"><span id="scoreNum">0</span><small>%</small></div>
+        <div class="type" id="scoreType"></div>
+        <p class="desc" id="scoreDesc"></p>
+      </div>
+      <div class="dims" id="dims"></div>
+      <div class="advice" id="advice"></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="revealBtn" type="button">查看为你找到的主人</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost small" id="copyResultBtn" type="button">复制我的结果</button>
+      <button class="btn ghost small" id="againBtn" type="button">再测一次</button>
+    </div>
+
+    <div class="scroll-guide">
+      <p>往下滑，还有好玩的</p>
+      <div class="arrow-trail" aria-hidden="true">
+        <svg class="down-arrow" viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M40 6v72M14 52l26 30 26-30"/></svg>
+        <svg class="down-arrow" viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M40 6v72M14 52l26 30 26-30"/></svg>
+        <svg class="down-arrow" viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M40 6v72M14 52l26 30 26-30"/></svg>
+        <svg class="down-arrow" viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M40 6v72M14 52l26 30 26-30"/></svg>
+        <svg class="down-arrow" viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M40 6v72M14 52l26 30 26-30"/></svg>
+        <svg class="down-arrow" viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M40 6v72M14 52l26 30 26-30"/></svg>
+        <svg class="down-arrow" viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M40 6v72M14 52l26 30 26-30"/></svg>
+      </div>
+    </div>
+    <div class="make-own-wrap">
+      <button class="btn" id="makeOwnBtn" type="button">我也要整蛊朋友</button>
+    </div>
+  </section>
+</div>
+
+<!-- ===== 主人弹窗 ===== -->
+<div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <p class="found">已 为 你 找 到 合 适 的 主 人</p>
+    <h2 id="modalTitle">恭喜你是一个小 M</h2>
+    <img class="avatar hidden" id="mPhoto" alt="主人的照片">
+    <div class="owner" id="mName"></div>
+    <p class="contact hidden" id="mContact"></p>
+    <p class="msg hidden" id="mMsg"></p>
+    <img class="qr hidden" id="mQr" alt="主人的微信二维码">
+    <p class="scan hidden" id="mScan">长按识别或扫码，联系你真正的主人吧</p>
+    <div class="actions">
+      <button class="btn" id="copyContactBtn" type="button">复制联系方式</button>
+      <button class="btn ghost" id="closeModalBtn" type="button">先看看我的结果</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* QR Code Generator for JavaScript (qrcode-generator 1.4.4)
+   Copyright (c) 2009 Kazuhiko Arase, MIT License.
+   内嵌在页面里，生成二维码不依赖外部网络。 */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+</script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- 题目：6 个维度 × 3 题 ---------- */
+  var DIMS = ["顺从度","依赖感","讨好倾向","被引导欲","认错速度","黏人指数"];
+  var QUESTIONS = [
+    {d:0,t:"别人用命令的语气跟你说话，你心里反而有点……听话的冲动？"},
+    {d:1,t:"做决定之前，你总想先问问某个人的意见才安心。"},
+    {d:2,t:"你很容易为了让别人开心，答应自己其实不太想做的事。"},
+    {d:3,t:"有人替你把一天安排得明明白白，你会觉得很省心、很舒服。"},
+    {d:4,t:"吵架时哪怕你没错，也会先说「对不起，是我不好」。"},
+    {d:5,t:"喜欢一个人之后，你恨不得时时刻刻黏在他身边。"},
+    {d:0,t:"被夸一句「真乖」，你能开心一整天。"},
+    {d:1,t:"一个人待着的时候，你会特别想有人管着你、陪着你。"},
+    {d:2,t:"你发消息最怕对方不回，会忍不住反复看手机。"},
+    {d:3,t:"「听我的就行」这句话，对你来说有种莫名的吸引力。"},
+    {d:4,t:"别人一皱眉，你第一反应是：是不是我哪里做错了？"},
+    {d:5,t:"你喜欢被人摸头、捏脸，像对待小动物一样对待你。"},
+    {d:0,t:"你觉得「被管着」其实是一种被在乎的表现。"},
+    {d:1,t:"出门吃什么、去哪玩，你都更愿意让对方说了算。"},
+    {d:2,t:"为了讨好喜欢的人，你愿意改变自己的习惯和喜好。"},
+    {d:3,t:"有人给你定规矩、立任务，你反而更有动力去完成。"},
+    {d:4,t:"被批评时你不会顶嘴，只会低头说「我知道了」。"},
+    {d:5,t:"你希望有个人能完全了解你、占有你，不许你乱跑。"}
+  ];
+  var OPTIONS = [
+    {t:"完全不符合", v:0},
+    {t:"不太符合", v:1},
+    {t:"有点符合", v:2},
+    {t:"比较符合", v:3},
+    {t:"非常符合，这就是我", v:4}
+  ];
+  var TYPES = [
+    {min:93, name:"命中注定小 M", desc:"M 属性拉满，天生就是要被人好好管着、疼着的。你的主人已经在路上了。", advice:"<b>相处建议：</b>找一个强势又温柔的人，把自己放心交出去吧。"},
+    {min:85, name:"天选小 M", desc:"骨子里藏着满满的顺从和依赖，被夸一句「真乖」就能开心一整天。", advice:"<b>相处建议：</b>多夸夸你、给你定点小规矩，你就会乖乖听话。"},
+    {min:75, name:"乖巧小狗型", desc:"表面独立，内心其实很想黏着一个人、听一个人的话。", advice:"<b>相处建议：</b>摸摸头、给点明确指令，你的忠诚度立刻拉满。"},
+    {min:0,  name:"温顺小绵羊", desc:"脾气软、好说话，遇到对的人就会变得特别乖、特别听话。", advice:"<b>相处建议：</b>温柔地引导你，你就会心甘情愿跟着走。"}
+  ];
+
+  /* ---------- 状态 ---------- */
+  var owner = null;          // 朋友模式下的主人信息
+  var photoCanvas = null, qrCanvas = null;   // 上传的原图（生成链接时再压缩）
+  var answers = [], current = 0, lastResult = null;
+  var revealTimer = null;    // 结果出来后延迟弹出主人弹窗的计时器
+
+  /* ---------- 编码 / 解码（信息藏在链接里，尽量压短） ----------
+     新格式 b/c：二进制打包，图片存原始字节（不再套一层 base64 文本），
+     照片只存头像大小的 JPEG，二维码转成黑白点阵，整体 gzip 后再转链接字符。
+     旧格式 g/p（JSON）继续兼容，之前生成的链接还能打开。 */
+  function bytesToB64(bytes){
+    var bin = "", i;
+    for(i=0;i<bytes.length;i+=8192){ bin += String.fromCharCode.apply(null, bytes.subarray(i,i+8192)); }
+    return btoa(bin);
+  }
+  function bytesToB64url(bytes){
+    return bytesToB64(bytes).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function b64ToBytes(s){
+    var bin = atob(s), bytes = new Uint8Array(bin.length), i;
+    for(i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function b64urlToBytes(s){
+    s = s.replace(/-/g,"+").replace(/_/g,"/");
+    while(s.length % 4) s += "=";
+    return b64ToBytes(s);
+  }
+  function gzipBytes(bytes){
+    if(typeof CompressionStream === "undefined"){
+      return Promise.resolve({prefix:"c", bytes:bytes});
+    }
+    var cs = new CompressionStream("gzip");
+    var stream = new Blob([bytes]).stream().pipeThrough(cs);
+    return new Response(stream).arrayBuffer().then(function(buf){
+      return {prefix:"b", bytes:new Uint8Array(buf)};
+    }).catch(function(){ return {prefix:"c", bytes:bytes}; });
+  }
+  function gunzipBytes(bytes){
+    var ds = new DecompressionStream("gzip");
+    var stream = new Blob([bytes]).stream().pipeThrough(ds);
+    return new Response(stream).arrayBuffer().then(function(buf){ return new Uint8Array(buf); });
+  }
+  function pushVarint(arr, n){
+    do{
+      var b = n % 128; n = Math.floor(n / 128);
+      if(n > 0) b += 128;
+      arr.push(b);
+    }while(n > 0);
+  }
+  // data: {n, c?, m?, photo?:Uint8Array, qr?:{kind:1,w,h,bytes}|{kind:2,bytes}}
+  function packOwner(data){
+    var chunks = [], head = [];
+    var flags = 0;
+    if(data.c) flags |= 1;
+    if(data.m) flags |= 2;
+    if(data.photo) flags |= 4;
+    if(data.qr) flags |= 8;
+    head.push(flags);
+    function flushHead(){ if(head.length){ chunks.push(new Uint8Array(head)); head = []; } }
+    function pushStr(s){
+      var b = new TextEncoder().encode(s);
+      pushVarint(head, b.length); flushHead(); chunks.push(b);
+    }
+    pushStr(data.n);
+    if(data.c) pushStr(data.c);
+    if(data.m) pushStr(data.m);
+    if(data.photo){
+      pushVarint(head, data.photo.length); flushHead(); chunks.push(data.photo);
+    }
+    if(data.qr){
+      head.push(data.qr.kind);
+      if(data.qr.kind === 1){ pushVarint(head, data.qr.w); pushVarint(head, data.qr.h); }
+      else pushVarint(head, data.qr.bytes.length);
+      flushHead(); chunks.push(data.qr.bytes);
+    }
+    var total = 0, i;
+    for(i=0;i<chunks.length;i++) total += chunks[i].length;
+    var out = new Uint8Array(total), off = 0;
+    for(i=0;i<chunks.length;i++){ out.set(chunks[i], off); off += chunks[i].length; }
+    return out;
+  }
+  function bitsToDataUrl(bits, w, h){
+    var src = document.createElement("canvas"); src.width = w; src.height = h;
+    var sctx = src.getContext("2d");
+    var img = sctx.createImageData(w, h), i, v;
+    for(i=0;i<w*h;i++){
+      v = ((bits[i >> 3] >> (7 - (i & 7))) & 1) ? 0 : 255;
+      img.data[i*4] = v; img.data[i*4+1] = v; img.data[i*4+2] = v; img.data[i*4+3] = 255;
+    }
+    sctx.putImageData(img, 0, 0);
+    var scale = Math.max(1, Math.round(480 / Math.max(w, h)));
+    if(scale === 1) return src.toDataURL("image/png");
+    var dst = document.createElement("canvas");
+    dst.width = w * scale; dst.height = h * scale;
+    var dctx = dst.getContext("2d");
+    dctx.imageSmoothingEnabled = false;
+    dctx.fillStyle = "#ffffff"; dctx.fillRect(0, 0, dst.width, dst.height);
+    dctx.drawImage(src, 0, 0, dst.width, dst.height);
+    return dst.toDataURL("image/png");
+  }
+  function unpackOwner(bytes){
+    var pos = 0;
+    function readVarint(){
+      var n = 0, shift = 1, b;
+      do{
+        if(pos >= bytes.length) throw new Error("bad code");
+        b = bytes[pos++]; n += (b & 127) * shift; shift *= 128;
+      }while(b & 128);
+      return n;
+    }
+    function readStr(){
+      var len = readVarint();
+      var s = new TextDecoder().decode(bytes.subarray(pos, pos + len));
+      pos += len; return s;
+    }
+    var flags = bytes[pos++];
+    var data = { n: readStr() };
+    if(flags & 1) data.c = readStr();
+    if(flags & 2) data.m = readStr();
+    if(flags & 4){
+      var plen = readVarint();
+      data.p = "data:image/jpeg;base64," + bytesToB64(bytes.subarray(pos, pos + plen));
+      pos += plen;
+    }
+    if(flags & 8){
+      var kind = bytes[pos++];
+      if(kind === 1){
+        var w = readVarint(), h = readVarint(), blen = Math.ceil(w * h / 8);
+        data.q = bitsToDataUrl(bytes.subarray(pos, pos + blen), w, h);
+        pos += blen;
+      }else{
+        var qlen = readVarint();
+        data.q = "data:image/jpeg;base64," + bytesToB64(bytes.subarray(pos, pos + qlen));
+        pos += qlen;
+      }
+    }
+    return data;
+  }
+  function encodeOwner(data){
+    return gzipBytes(packOwner(data)).then(function(r){
+      return r.prefix + bytesToB64url(r.bytes);
+    });
+  }
+  function decodeOwner(code){
+    var kind = code.charAt(0), bytes = b64urlToBytes(code.slice(1));
+    if(kind === "b") return gunzipBytes(bytes).then(unpackOwner);
+    if(kind === "c") return Promise.resolve().then(function(){ return unpackOwner(bytes); });
+    if(kind === "g" && typeof DecompressionStream !== "undefined"){
+      return gunzipBytes(bytes).then(function(raw){
+        return JSON.parse(new TextDecoder().decode(raw));
+      });
+    }
+    return Promise.resolve(JSON.parse(new TextDecoder().decode(bytes)));
+  }
+
+  /* ---------- 工具 ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+  }
+  function copyText(text, okMsg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); toast(okMsg); }
+      catch(e){ toast("复制失败，请长按手动复制"); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    } else fallback();
+  }
+  function show(view){
+    ["creatorView","quizView","resultView"].forEach(function(v){
+      $(v).classList.toggle("hidden", v !== view);
+    });
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- 图片上传（先存原图，生成链接时再狠狠压缩） ---------- */
+  function handleUpload(input, box, maxSize, setter){
+    input.addEventListener("change", function(){
+      var file = input.files && input.files[0];
+      if(!file) return;
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        var scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        var w = Math.max(1, Math.round(img.width*scale)), h = Math.max(1, Math.round(img.height*scale));
+        var canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        URL.revokeObjectURL(url);
+        setter(canvas);
+        box.querySelectorAll("img,.remove").forEach(function(n){ n.remove(); });
+        var preview = document.createElement("img");
+        preview.src = canvas.toDataURL("image/jpeg", 0.8); preview.alt = "已上传的图片预览";
+        var rm = document.createElement("button"); rm.type = "button"; rm.className = "remove"; rm.textContent = "移除这张图";
+        rm.addEventListener("click", function(){
+          setter(null); input.value = "";
+          preview.remove(); rm.remove();
+        });
+        box.insertBefore(preview, input); box.appendChild(rm);
+        toast("图片已添加，生成链接时会自动压缩");
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); toast("这张图片读不了，换一张试试"); };
+      img.src = url;
+    });
+  }
+  handleUpload($("fPhoto"), $("upPhoto"), 480, function(c){ photoCanvas = c; });
+  handleUpload($("fQr"), $("upQr"), 900, function(c){ qrCanvas = c; });
+
+  /* ---------- 图片压缩：照片只留头像大小，二维码转黑白点阵 ---------- */
+  function canvasJpegBytes(canvas, quality){
+    return new Promise(function(resolve){
+      function fromBlob(blob){
+        if(!blob){ resolve(null); return; }
+        if(blob.arrayBuffer){
+          blob.arrayBuffer().then(function(buf){ resolve(new Uint8Array(buf)); },
+            function(){ resolve(null); });
+        }else{
+          var reader = new FileReader();
+          reader.onload = function(){ resolve(new Uint8Array(reader.result)); };
+          reader.onerror = function(){ resolve(null); };
+          reader.readAsArrayBuffer(blob);
+        }
+      }
+      if(canvas.toBlob) canvas.toBlob(fromBlob, "image/jpeg", quality);
+      else resolve(b64ToBytes(canvas.toDataURL("image/jpeg", quality).split(",")[1]));
+    });
+  }
+  function encodePhoto(src){
+    var side = Math.min(src.width, src.height);
+    var size = Math.max(1, Math.min(144, side));   // 弹窗头像只显示 104px，144 足够清楚
+    var sx = (src.width - side) / 2, sy = (src.height - side) * 0.25;
+    var c = document.createElement("canvas"); c.width = size; c.height = size;
+    var ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,size,size);
+    ctx.drawImage(src, sx, sy, side, side, 0, 0, size, size);
+    return canvasJpegBytes(c, 0.6);
+  }
+  // 画面接近纯黑白（普通二维码就是）时转成 1 位点阵，gzip 后只有原来的几十分之一；
+  // 带彩色背景、转了会糊的图返回 null，改走小尺寸 JPEG。
+  function tryBitpack(canvas, w, h){
+    var px;
+    try{ px = canvas.getContext("2d").getImageData(0, 0, w, h).data; }
+    catch(e){ return null; }
+    var total = w * h, hist = [], lumArr = new Uint8Array(total), i, lum;
+    for(i=0;i<256;i++) hist.push(0);
+    for(i=0;i<total;i++){
+      lum = Math.round(0.299*px[i*4] + 0.587*px[i*4+1] + 0.114*px[i*4+2]);
+      lumArr[i] = lum; hist[lum]++;
+    }
+    var sum = 0;
+    for(i=0;i<256;i++) sum += i * hist[i];
+    var sumB = 0, wB = 0, maxVar = 0, threshold = 127;
+    for(i=0;i<256;i++){
+      wB += hist[i];
+      if(!wB) continue;
+      var wF = total - wB;
+      if(!wF) break;
+      sumB += i * hist[i];
+      var diff = sumB / wB - (sum - sumB) / wF;
+      var between = wB * wF * diff * diff;
+      if(between > maxVar){ maxVar = between; threshold = i; }
+    }
+    var mean = sum / total, totalVar = 0;
+    for(i=0;i<256;i++) totalVar += (i - mean) * (i - mean) * hist[i];
+    var eta = totalVar ? maxVar / (total * totalVar) : 0;   // 越接近 1 越是纯黑白
+    var dark = 0;
+    for(i=0;i<total;i++) if(lumArr[i] <= threshold) dark++;
+    var ratio = dark / total;
+    if(eta < 0.72 || ratio < 0.03 || ratio > 0.97) return null;
+    var bits = new Uint8Array(Math.ceil(total / 8));
+    for(i=0;i<total;i++){
+      if(lumArr[i] <= threshold) bits[i >> 3] |= (1 << (7 - (i & 7)));
+    }
+    return bits;
+  }
+  function encodeQr(src){
+    // 先裁掉四周空白，空白不占链接长度
+    var w0 = src.width, h0 = src.height;
+    var crop = {x:0, y:0, w:w0, h:h0}, data = null;
+    try{ data = src.getContext("2d").getImageData(0, 0, w0, h0).data; }catch(e){}
+    if(data){
+      var minX = w0, minY = h0, maxX = -1, maxY = -1, x, y, idx;
+      for(y=0;y<h0;y++){
+        for(x=0;x<w0;x++){
+          idx = (y * w0 + x) * 4;
+          if(0.299*data[idx] + 0.587*data[idx+1] + 0.114*data[idx+2] < 205){
+            if(x < minX) minX = x;
+            if(x > maxX) maxX = x;
+            if(y < minY) minY = y;
+            if(y > maxY) maxY = y;
+          }
+        }
+      }
+      if(maxX >= 0){
+        var pad = Math.round(Math.max(w0, h0) * 0.02) + 2;
+        crop.x = Math.max(0, minX - pad);
+        crop.y = Math.max(0, minY - pad);
+        crop.w = Math.min(w0, maxX + pad + 1) - crop.x;
+        crop.h = Math.min(h0, maxY + pad + 1) - crop.y;
+      }
+    }
+    var scale = Math.min(1, 320 / Math.max(crop.w, crop.h));
+    var wRaw = Math.max(1, Math.round(crop.w * scale)), h = Math.max(1, Math.round(crop.h * scale));
+    // 宽度补齐到 8 的倍数（右边多几列白边）：点阵每行字节对齐，gzip 能压小好几倍
+    var w = Math.ceil(wRaw / 8) * 8;
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,w,h);
+    ctx.drawImage(src, crop.x, crop.y, crop.w, crop.h, 0, 0, wRaw, h);
+    var bits = tryBitpack(c, w, h);
+    if(bits) return Promise.resolve({kind:1, w:w, h:h, bytes:bits});
+    return canvasJpegBytes(c, 0.72).then(function(bytes){
+      return bytes ? {kind:2, bytes:bytes} : null;
+    });
+  }
+
+  /* ---------- 整蛊链接二维码（朋友扫码直接打开测试） ---------- */
+  function normalizeBase(raw){
+    var base = (raw || "").replace(/\s+/g, "");
+    if(!base) return "";
+    if(base.indexOf("//") === 0) base = "https:" + base;
+    else if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(base) && /^[^\s.]+\.[^\s]+$/.test(base)){
+      base = "https://" + base;   // 只填了域名时补上 https://，链接和二维码才能直接打开
+    }
+    return base;
+  }
+  function isHttpUrl(s){ return /^https?:\/\/[^\s]+$/i.test(s || ""); }
+  function drawShareQrCard(qr){
+    var count = qr.getModuleCount(), quiet = 4;
+    var scale = Math.max(5, Math.floor(920 / (count + quiet * 2)));
+    var qrSize = (count + quiet * 2) * scale;
+    var pad = 56, titleH = 118, footH = 104;
+    var canvas = document.createElement("canvas");
+    canvas.width = qrSize + pad * 2;
+    canvas.height = titleH + qrSize + footH;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#2b1a1e";
+    ctx.font = "700 54px 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+    ctx.fillText("M 属性测试", canvas.width / 2, 74);
+    ctx.fillStyle = "#000000";
+    var ox = pad + quiet * scale, oy = titleH + quiet * scale, r, c;
+    for(r = 0; r < count; r++){
+      for(c = 0; c < count; c++){
+        if(qr.isDark(r, c)) ctx.fillRect(ox + c * scale, oy + r * scale, scale, scale);
+      }
+    }
+    ctx.fillStyle = "#e5484d";
+    ctx.font = "700 38px 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+    ctx.fillText("扫码测测你有多 M", canvas.width / 2, titleH + qrSize + 66);
+    return canvas.toDataURL("image/png");
+  }
+  // 返回状态：ok / dense / no-base / bad-base / too-long / error
+  function renderShareQr(link, base){
+    var img = $("shareQrImg"), dl = $("downloadQrBtn"), hint = $("qrHint");
+    img.classList.add("hidden"); dl.classList.add("hidden");
+    img.removeAttribute("src"); dl.removeAttribute("href");
+    if(!base){
+      hint.textContent = "二维码里必须是完整网址：先在上面填好这个网页的地址，再重新生成，就能得到可扫码的二维码。";
+      hint.className = "hint warn";
+      return "no-base";
+    }
+    if(!isHttpUrl(base)){
+      hint.textContent = "上面的网页地址看起来不完整，二维码没有生成。请填以 https:// 开头的完整地址后重新生成。";
+      hint.className = "hint warn";
+      return "bad-base";
+    }
+    var byteLen = new TextEncoder().encode(link).length;
+    if(byteLen > 2953){
+      hint.textContent = "这条链接有 " + link.length + " 个字符，超过二维码最多能装的约 2953 个字符，没法做成二维码。可以去掉照片或微信二维码、只留文字联系方式让链接变短，或者直接把链接发给朋友。";
+      hint.className = "hint warn";
+      return "too-long";
+    }
+    try{
+      if(typeof qrcode === "undefined") throw new Error("qrcode lib missing");
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+      // 短链接用 M 级纠错更耐压缩；长链接用 L 级，二维码没那么密、更好扫
+      var qr = qrcode(0, byteLen <= 287 ? "M" : "L");
+      qr.addData(link);
+      qr.make();
+      var dataUrl = drawShareQrCard(qr);
+      img.src = dataUrl; img.classList.remove("hidden");
+      dl.href = dataUrl; dl.classList.remove("hidden");
+      var version = (qr.getModuleCount() - 17) / 4;
+      if(version >= 30){
+        hint.textContent = "二维码已经生成，但链接很长、二维码非常密，可能不好扫。发给朋友时请发原图、不要截图或压缩；扫不出来就改发链接，或者去掉照片/微信二维码让链接变短。";
+        hint.className = "hint warn";
+        return "dense";
+      }
+      if(version >= 20){
+        hint.textContent = "二维码已经生成，但链接偏长、二维码比较密。发给朋友时请发原图、不要截图；也可以长按图片保存。";
+        hint.className = "hint warn";
+        return "dense";
+      }
+      hint.textContent = "保存这张图发给朋友，朋友扫码或在微信里长按识别，就能直接打开测试。也可以长按图片保存。";
+      hint.className = "hint";
+      return "ok";
+    }catch(e){
+      hint.textContent = "二维码生成失败了，可以先复制上面的链接发给朋友，再点一次重新生成试试。";
+      hint.className = "hint warn";
+      return "error";
+    }
+  }
+
+  /* ---------- 生成链接 ---------- */
+  var generatedCode = "";
+  $("genBtn").addEventListener("click", function(){
+    var name = $("fName").value.trim();
+    var contact = $("fContact").value.trim();
+    var msg = $("fMsg").value.trim();
+    var err = $("formError");
+    if(!name){ err.textContent = "先填你的名字，朋友测完要看到主人是谁。"; $("fName").focus(); return; }
+    if(!contact && !qrCanvas){ err.textContent = "联系方式和微信二维码至少留一个，不然朋友找不到你。"; return; }
+    err.textContent = "";
+    var btn = $("genBtn"); btn.disabled = true; btn.textContent = "压缩生成中…";
+    $("shareQrImg").classList.add("hidden");
+    $("downloadQrBtn").classList.add("hidden");
+    $("qrHint").textContent = "正在生成二维码…";
+    $("qrHint").className = "hint";
+    var data = { n:name };
+    if(contact) data.c = contact;
+    if(msg) data.m = msg;
+    var photoJob = photoCanvas
+      ? encodePhoto(photoCanvas).then(function(b){ if(b) data.photo = b; })
+      : Promise.resolve();
+    var qrJob = qrCanvas
+      ? encodeQr(qrCanvas).then(function(q){ if(q && q.bytes) data.qr = q; })
+      : Promise.resolve();
+    Promise.all([photoJob, qrJob]).then(function(){
+      return encodeOwner(data);
+    }).then(function(code){
+      generatedCode = code;
+      var base = normalizeBase($("fBase").value.trim());
+      var suffix = "#d=" + code;
+      var link = base ? (base.replace(/#.*$/,"") + suffix) : suffix;
+      $("linkOut").value = link;
+      $("linkBox").classList.add("show");
+      var qrStatus = renderShareQr(link, base);
+      var hint = $("linkHint");
+      var lenText = "链接共 " + link.length + " 个字符。";
+      if(!base){
+        hint.textContent = lenText + "这是链接的后半段：把它拼在你网页地址的后面，就是完整链接。也可以在上面填好网页地址，再点一次生成，顺便得到二维码。";
+        hint.className = "hint warn";
+      } else if(!isHttpUrl(base)){
+        hint.textContent = lenText + "网页地址看起来不完整，朋友可能打不开。请检查上面填的是不是以 https:// 开头的完整地址。";
+        hint.className = "hint warn";
+      } else if(link.length > 9000){
+        hint.textContent = lenText + "带照片的链接还是偏长，发微信如果被截断，可以去掉照片、只留二维码，或者只用文字联系方式，链接会短很多。";
+        hint.className = "hint warn";
+      } else if(qrStatus === "ok" || qrStatus === "dense"){
+        hint.textContent = lenText + "复制这条链接，或者保存下面的二维码图片发给朋友就行。朋友打开就是测试页，看不出是你整蛊的。";
+        hint.className = "hint";
+      } else {
+        hint.textContent = lenText + "复制这条链接发给朋友就行。朋友打开就是测试页，看不出是你整蛊的。";
+        hint.className = "hint";
+      }
+      btn.disabled = false; btn.textContent = "重新生成链接和二维码";
+      $("linkBox").scrollIntoView({behavior:"smooth", block:"nearest"});
+    }).catch(function(){
+      err.textContent = "生成失败了，再点一次试试。";
+      $("qrHint").textContent = "";
+      btn.disabled = false; btn.textContent = "生成整蛊链接和二维码";
+    });
+  });
+  $("copyLinkBtn").addEventListener("click", function(){
+    copyText($("linkOut").value, "链接已复制，快发给朋友吧");
+  });
+  $("previewBtn").addEventListener("click", function(){
+    if(!generatedCode) return;
+    decodeOwner(generatedCode).then(function(data){
+      owner = data; startQuiz(true);
+    });
+  });
+  $("selfTestBtn").addEventListener("click", function(){
+    owner = null; startQuiz(true);
+  });
+
+  /* ---------- 答题 ---------- */
+  function clearRevealTimer(){
+    if(revealTimer){ clearTimeout(revealTimer); revealTimer = null; }
+  }
+  function startQuiz(fromCreator){
+    clearRevealTimer();
+    closeModal();
+    answers = new Array(QUESTIONS.length).fill(-1);
+    current = 0;
+    $("quitBtn").classList.toggle("hidden", !fromCreator);
+    show("quizView");
+    renderQuestion();
+  }
+  function renderQuestion(){
+    var q = QUESTIONS[current];
+    $("progBar").style.width = (current / QUESTIONS.length * 100) + "%";
+    $("qCount").textContent = "第 " + (current+1) + " / " + QUESTIONS.length + " 题";
+    $("qText").textContent = q.t;
+    $("backBtn").style.visibility = current === 0 ? "hidden" : "visible";
+    var box = $("qOptions"); box.innerHTML = "";
+    OPTIONS.forEach(function(opt){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = opt.t;
+      if(answers[current] === opt.v) b.className = "picked";
+      b.addEventListener("click", function(){
+        answers[current] = opt.v;
+        b.className = "picked";
+        setTimeout(function(){
+          if(current < QUESTIONS.length - 1){ current++; renderQuestion(); }
+          else finishQuiz();
+        }, 180);
+      });
+      box.appendChild(b);
+    });
+  }
+  $("backBtn").addEventListener("click", function(){
+    if(current > 0){ current--; renderQuestion(); }
+  });
+  $("quitBtn").addEventListener("click", function(){
+    clearRevealTimer(); closeModal(); show("creatorView");
+  });
+
+  /* ---------- 结果（整体偏 M） ---------- */
+  function finishQuiz(){
+    var dimSum = [0,0,0,0,0,0], dimCount = [0,0,0,0,0,0], total = 0;
+    QUESTIONS.forEach(function(q,i){
+      var v = answers[i] < 0 ? 2 : answers[i];
+      dimSum[q.d] += v; dimCount[q.d]++; total += v;
+    });
+    var raw = total / (QUESTIONS.length * 4);            // 0~1
+    var score = Math.round(62 + raw * 36);               // 映射到 62~98，整体偏 M
+    var type = TYPES[TYPES.length-1];
+    for(var i=0;i<TYPES.length;i++){ if(score >= TYPES[i].min){ type = TYPES[i]; break; } }
+    var dimScores = dimSum.map(function(s,i){
+      return Math.round(58 + (s / (dimCount[i]*4)) * 40); // 58~98
+    });
+    lastResult = { score:score, type:type.name };
+
+    show("resultView");
+    $("scoreType").textContent = type.name;
+    $("scoreDesc").textContent = type.desc;
+    $("advice").innerHTML = type.advice;
+    var dimsBox = $("dims"); dimsBox.innerHTML = "";
+    DIMS.forEach(function(name,i){
+      var row = document.createElement("div"); row.className = "dim";
+      row.innerHTML = "<span></span><span class='bar'><i style='width:0%'></i></span><span class='val'></span>";
+      row.children[0].textContent = name;
+      row.children[2].textContent = dimScores[i] + "%";
+      dimsBox.appendChild(row);
+      requestAnimationFrame(function(){
+        row.querySelector(".bar i").style.width = dimScores[i] + "%";
+      });
+    });
+    // 数字滚动
+    var numEl = $("scoreNum"), start = null;
+    function tick(ts){
+      if(!start) start = ts;
+      var p = Math.min(1, (ts-start)/800);
+      numEl.textContent = Math.round(score * p);
+      if(p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    clearRevealTimer();
+    if(owner){
+      $("revealBtn").classList.remove("hidden");
+      // 先让朋友看清自己的结果，停留 2.6 秒再弹出主人弹窗
+      revealTimer = setTimeout(function(){
+        revealTimer = null;
+        openModal();
+      }, 2600);
+    } else {
+      $("revealBtn").classList.add("hidden");
+    }
+  }
+
+  /* ---------- 主人弹窗 ---------- */
+  function openModal(){
+    clearRevealTimer();
+    if(!owner) return;
+    $("modalTitle").textContent = "恭喜你是一个小 M，快来成为" + owner.n + "的小狗吧";
+    $("mName").textContent = owner.n;
+    var photo = $("mPhoto");
+    if(owner.p && /^data:image\/(jpeg|png|webp|gif);base64,/.test(owner.p)){ photo.src = owner.p; photo.classList.remove("hidden"); } else photo.classList.add("hidden");
+    var contact = $("mContact");
+    if(owner.c){ contact.textContent = owner.c; contact.classList.remove("hidden"); } else contact.classList.add("hidden");
+    var msg = $("mMsg");
+    if(owner.m){ msg.textContent = owner.m; msg.classList.remove("hidden"); } else msg.classList.add("hidden");
+    var qr = $("mQr"), scan = $("mScan");
+    if(owner.q && /^data:image\/(jpeg|png|webp|gif);base64,/.test(owner.q)){ qr.src = owner.q; qr.classList.remove("hidden"); scan.classList.remove("hidden"); }
+    else { qr.classList.add("hidden"); scan.classList.add("hidden"); }
+    $("copyContactBtn").classList.toggle("hidden", !owner.c);
+    $("mask").classList.add("show");
+  }
+  function closeModal(){
+    clearRevealTimer();
+    $("mask").classList.remove("show");
+  }
+  $("revealBtn").addEventListener("click", openModal);
+  $("closeModalBtn").addEventListener("click", closeModal);
+  $("mask").addEventListener("click", function(ev){ if(ev.target === $("mask")) closeModal(); });
+  document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") closeModal(); });
+  $("copyContactBtn").addEventListener("click", function(){
+    if(owner && owner.c) copyText(owner.c, "联系方式已复制");
+  });
+
+  /* ---------- 结果页按钮 ---------- */
+  $("copyResultBtn").addEventListener("click", function(){
+    if(!lastResult) return;
+    copyText("我的 M 属性是 " + lastResult.score + "%，类型是「" + lastResult.type + "」。你也来测测？", "结果已复制");
+  });
+  $("againBtn").addEventListener("click", function(){ startQuiz(false); });
+  $("makeOwnBtn").addEventListener("click", function(){
+    owner = null; closeModal(); show("creatorView");
+  });
+
+  /* ---------- 入口：链接里带主人信息 → 直接进测试 ---------- */
+  function codeFromUrl(){
+    var hash = window.location.hash || "";
+    var m = hash.match(/[#&]d=([A-Za-z0-9\-_]+)/);
+    if(m) return m[1];
+    var search = window.location.search || "";
+    m = search.match(/[?&]d=([A-Za-z0-9\-_]+)/);
+    return m ? m[1] : "";
+  }
+  var code = codeFromUrl();
+  if(code){
+    decodeOwner(code).then(function(data){
+      if(data && data.n){ owner = data; startQuiz(false); }
+      else show("creatorView");
+    }).catch(function(){ show("creatorView"); });
+  } else {
+    show("creatorView");
+  }
+})();
+</script>
+</body>
+</html>
